@@ -25,6 +25,8 @@ source text ──▶ lexer.js ──▶ tokens ──▶ parser.js ──▶ AS
 | `src/errors.js` | `CoypuSyntaxError`, `CoypuRuntimeError`, `CoypuUnsupportedError`, `DoesNotUnderstand`. |
 | `src/audio/*` | The clock and the superdough engine that `p play` uses. They are not part of the language core. |
 | `src/playground.js` | The browser UI: Cmd+D runs the code (*Do it*), Cmd+P runs it and inserts the result (*Print it*). |
+| `src/embed.js` | The docs embed: makes every `pre > code` block that parses runnable (Run/Stop, Cmd+Enter/Cmd+D, Cmd+P), with one workspace for the whole page. Built to `dist/coypu-embed.js`. |
+| `src/selection.js` | The *Do it* range (the selection, or the line under the cursor), shared by both UIs. |
 
 The public entry point is the `Interpreter` class:
 

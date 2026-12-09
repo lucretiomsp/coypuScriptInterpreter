@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse } from '../src/parser.js';
+import { parse, canParse } from '../src/parser.js';
 import { Interpreter } from '../src/eval.js';
 import { Performance } from '../src/runtime/index.js';
 
@@ -22,6 +22,13 @@ describe('docs corpus', () => {
     it.each(runnable)('%s', (file) => {
       expect(() => parse(readFileSync(join(dir, file), 'utf8'))).not.toThrow();
     });
+  });
+
+  // The docs embed makes a block runnable exactly when it parses: the skipped snippets must not,
+  // or the docs pages would get Run buttons on SuperCollider code and templates.
+  it('the docs embed leaves exactly the skipped snippets inert', () => {
+    const inert = files.filter((f) => !canParse(readFileSync(join(dir, f), 'utf8')));
+    expect(inert).toEqual(Object.keys(skip).sort());
   });
 
   // The snippets of one docs page run in order in one workspace, as a reader would run them

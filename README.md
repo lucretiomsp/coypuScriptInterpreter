@@ -12,6 +12,8 @@ Requires Node ≥ 22.
 npm install
 npm test          # vitest
 npm run scrape    # refresh test/fixtures/snippets/ from the Coypu FLOSS docs
+npm run dev       # Playground at /, docs embed demo at /embed-demo.html
+npm run build     # dist/: the site plus the standalone dist/coypu-embed.js
 ```
 
 ```js
@@ -30,7 +32,26 @@ interp.run("16 bomba: '36 38'");         // { ok: false, error: 'Integer doesNot
 - [x] Milestone 3: full rhythm library and transforms (data side; `to:` comes with Milestone 2)
 - [x] Milestone 4: scales, chords, melody, random generators
 - [x] Milestone 5: mute/solo/loop/save/restore/swap, playFor:, playCyclicFor:
-- [ ] Milestone 6: docs embedding, GitHub Pages deploy
+- [x] Milestone 6: docs embedding, GitHub Pages deploy
+
+### Embedding in the docs
+
+Every push to `main` tests, builds and deploys `dist/` to GitHub Pages
+(`.github/workflows/pages.yml`; one-time setup: Settings → Pages → Source: *GitHub Actions*).
+A docs page then needs one line:
+
+```html
+<script type="module" src="https://lucretiomsp.github.io/coypuScriptInterpreter/coypu-embed.js"></script>
+```
+
+Every `<pre><code>` block whose text parses as CoypuJS becomes editable, with **Run** / **Stop**
+buttons and a result line. Inside a block, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or
+<kbd>D</kbd>) runs the selection or the current line, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>P</kbd>
+prints it, <kbd>Esc</kbd> stops. Blocks that do not parse (SuperCollider, OSC layouts, templates)
+stay as they are; `<pre class="no-coypu">` opts a block out. All blocks of a page share one
+workspace and one Performance, and `p` is bound to `Performance uniqueInstance` from the start.
+To embed by hand, set `window.CoypuJS = { manual: true }` before the script and call
+`CoypuJS.embed(root, { selector })`.
 
 ### Where CoypuJS departs from the Coypu source
 

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CoypuJS docs embed demo</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 0 auto; padding: 1.5rem; max-width: 760px; font: 16px/1.6 system-ui, sans-serif; }
+      h1 { font-size: 1.4rem; }
+      pre { background: color-mix(in srgb, currentColor 6%, transparent); padding: 0.8rem 1rem;
+        border-radius: 6px; overflow-x: auto; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      /* the docs site pre-highlights its code: these mimic its classes */
+      .cmt { color: #7a7a72; font-style: italic; }
+      .cls { color: #2a6fb0; }
+      .num { color: #a6522a; }
+      code:not(pre code) { font-size: 0.9em; }
+    </style>
+  </head>
+  <body>
+    <h1>CoypuJS docs embed demo</h1>
+    <p>
+      This page is laid out like a page of the
+      <a href="https://lucretiomsp.github.io/musicwithpharo/coypuFloss/index.html">Coypu FLOSS docs</a>,
+      with plain <code>&lt;pre&gt;&lt;code&gt;</code> blocks, and loads <code>coypu-embed.js</code>.
+      Press <b>Run</b> under a block, or edit it and press <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd>
+      on a line. All blocks share one workspace. The <a href="./">Playground</a> is here.
+    </p>
+
+    <h2>A first taste</h2>
+<pre><code><span class="cmt">"the Performance is the singleton holding every running pattern"</span>
+p := <span class="cls">Performance</span> uniqueInstance.
+p freq: <span class="num">132</span> bpm.
+
+<span class="cmt">"four-to-the-floor on the kick, Cuban son clave on the conga"</span>
+<span class="num">16</span> downbeats to: #kick.
+<span class="num">16</span> claveSon  to: #conga.
+
+p play.</code></pre>
+
+    <h2>Change it while it plays</h2>
+    <p>This block uses the <code>p</code> of the one above. Run its lines one at a time.</p>
+<pre><code><span class="num">16</span> quavers to: #hh.
+<span class="num">16</span> rumba to: #conga.
+p mute: #hh.
+p unmute: #hh.
+p stop.</code></pre>
+
+    <h2>Print it</h2>
+    <p>Put the cursor on a line and press <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>P</kbd>.</p>
+<pre><code><span class="num">16</span> claveSon.
+#(<span class="num">5</span> <span class="num">16</span>) euclidean.
+<span class="cls">Scale</span> major.
+<span class="num">16</span> bomba: <span class="num">'36 38'</span>.</code></pre>
+
+    <h2>Not Pharo</h2>
+    <p>Blocks that do not parse as CoypuJS, like this SuperCollider line, stay as they are.</p>
+<pre><code><span class="cmt">"in SuperCollider, not Pharo"</span>
+SuperDirt.start;</code></pre>
+
+    <script type="module" src="/src/embed.js"></script>
+  </body>
+</html>

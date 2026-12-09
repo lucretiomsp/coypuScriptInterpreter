@@ -6,7 +6,8 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build -c vite.embed.config.js",
+    "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "scrape": "node scripts/scrape-snippets.mjs"

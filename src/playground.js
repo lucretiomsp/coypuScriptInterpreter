@@ -6,6 +6,7 @@
 import { Interpreter } from './eval.js';
 import { printString, runtime, Performance } from './runtime/index.js';
 import { lineCol } from './errors.js';
+import { selectionOrLine } from './selection.js';
 import { engine, startAudio } from './audio/engine.js';
 
 const editor = document.getElementById('editor');
@@ -38,14 +39,7 @@ document.getElementById('clear-transcript').addEventListener('click', () => {
 
 /** The selected text, or the whole line under the cursor when nothing is selected. */
 function codeToEvaluate() {
-  const { value, selectionStart, selectionEnd } = editor;
-  if (selectionStart !== selectionEnd) {
-    return { source: value.slice(selectionStart, selectionEnd), start: selectionStart, end: selectionEnd };
-  }
-  const start = value.lastIndexOf('\n', selectionStart - 1) + 1;
-  const nl = value.indexOf('\n', selectionStart);
-  const end = nl === -1 ? value.length : nl;
-  return { source: value.slice(start, end), start, end };
+  return selectionOrLine(editor.value, editor.selectionStart, editor.selectionEnd);
 }
 
 function evaluate() {

@@ -20,6 +20,17 @@ export function parse(source) {
   return new Parser(source).parseSequence();
 }
 
+/** Whether source is non-blank CoypuJS code. The docs embed only makes such blocks runnable. */
+export function canParse(source) {
+  if (!source.trim()) return false;
+  try {
+    parse(source);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 class Parser {
   constructor(source) {
     this.source = source;
