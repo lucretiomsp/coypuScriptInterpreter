@@ -10,6 +10,7 @@ import './rhythm.js';
 import './scale.js';
 import './melody.js';
 import './performance.js';
+import './sounds.js';
 
 export { Performance } from './performance.js';
 
