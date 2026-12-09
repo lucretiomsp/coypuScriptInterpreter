@@ -1,0 +1,24 @@
+{
+  "name": "coypu-js",
+  "version": "0.1.0",
+  "description": "A browser interpreter for the Coypu subset of Pharo",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "scrape": "node scripts/scrape-snippets.mjs"
+  },
+  "dependencies": {
+    "superdough": "1.4.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.6",
+    "vitest": "3.2.7"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

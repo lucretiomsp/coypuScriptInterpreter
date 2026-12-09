@@ -1,0 +1,5 @@
+'c4'  asMidiNote.   "60"
+'f#3' asMidiNote.   "sharp"
+'bb2' asMidiNote.   "flat"
+'cs5' asMidiNote.   "TidalCycles-style sharp"
+'c'   asMidiNote.   "octave defaults to 4"
