@@ -421,9 +421,9 @@ defineMethods('SequencerMono', {
   },
   '-'(n) { this.notes = sub(this.notes, n); return this; },
   '>>'(target) {
-    if (!(target instanceof Sequencer)) {
-      throw new CoypuRuntimeError('>> into a Performance key needs the Performance (not available yet)');
-    }
+    // SequencerMono >> >>: `aSequencerOrAKeyInPerf gates: self gates` (a Symbol answers #gates:
+    // by setting the gates of the sequencer under it in the Performance)
+    if (!(target instanceof Sequencer)) return send(target, 'gates:', [this.gates]);
     target.gates = this.gates;
     return target;
   },

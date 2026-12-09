@@ -1,7 +1,8 @@
 # coypuScriptInterpreter
 A lightweight js interpreter for Coypu the Pharo DSL for programmin music on-the-fly
 
-See [coypu-js-interpreter.md](coypu-js-interpreter.md) for the design and milestones.
+See [coypu-js-interpreter.md](coypu-js-interpreter.md) for the design and milestones, and
+[INTERPRETER.md](INTERPRETER.md) for how the interpreter works and how to add classes and methods.
 
 ## Development
 
@@ -28,7 +29,7 @@ interp.run("16 bomba: '36 38'");         // { ok: false, error: 'Integer doesNot
   Cmd+D in the Playground: the index and First Sounds snippets play through superdough)
 - [x] Milestone 3: full rhythm library and transforms (data side; `to:` comes with Milestone 2)
 - [x] Milestone 4: scales, chords, melody, random generators
-- [ ] Milestone 5: mute/solo/loop/save/restore/swap, playFor:, playCyclicFor:
+- [x] Milestone 5: mute/solo/loop/save/restore/swap, playFor:, playCyclicFor:
 - [ ] Milestone 6: docs embedding, GitHub Pages deploy
 
 ### Where CoypuJS departs from the Coypu source

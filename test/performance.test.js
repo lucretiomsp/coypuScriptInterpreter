@@ -278,3 +278,133 @@ describe('dirtToSuperdough', () => {
     expect(dirtToSuperdough({ s: 'nothing' })).toEqual([]);
   });
 });
+
+// Milestone 5: mute/solo/loop/save/restore/swap, playFor:, playCyclicFor:, symbol shorthands.
+describe('live performance', () => {
+  const keys = () => ev('p keys').map((k) => k.name);
+
+  it('temporarySave / restore bring back the parts and the tempo', () => {
+    ev('p freq: 128 bpm. 16 downbeats to: #bd. 16 quavers to: #hh. p temporarySave');
+    ev('p remove: #hh. 16 claveSon to: #cp. p freq: 90 bpm');
+    ev('p restore');
+    expect(keys()).toEqual(['bd', 'hh']);
+    expect(ev('p bpm')).toBeCloseTo(128);
+  });
+
+  it('mute: and solo: take an array of keys', () => {
+    ev('16 downbeats to: #bd. 16 claveSon to: #cp. 16 quavers to: #hh');
+    ev('p mute: #( #cp #hh #nothere )');
+    expect(keys()).toEqual(['bd']);
+    ev('p unmute: #cp');
+    ev('p solo: #( #cp #hh )');
+    expect(keys()).toEqual(['cp', 'hh']);
+  });
+
+  it('a mute while playing silences the part from the next step', () => {
+    ev('p freq: 120 bpm. 16 semiquavers to: #hh. 16 semiquavers to: #bd. p play');
+    audio.run(0.5);
+    ev('p mute: #hh');
+    const muted = audio.t + 0.1 + 1e-9; // already scheduled within the lookahead
+    audio.run(0.5);
+    expect(audio.sounds('hh').every((e) => e.time <= muted)).toBe(true);
+    expect(audio.sounds('bd').some((e) => e.time > muted)).toBe(true);
+  });
+
+  it('unloop lets each part run its natural length again', () => {
+    ev('p loop: 4');
+    expect(ev('p maxStepNumber')).toBe(4);
+    ev('p unloop');
+    expect(ev('p maxStepNumber')).toBe(ev('SmallInteger maxVal'));
+  });
+
+  it('swap:with: exchanges two parts', () => {
+    ev('16 downbeats to: #bd. 16 claveSon to: #cp');
+    const [bd, cp] = [perf().get(sym('bd')), perf().get(sym('cp'))];
+    ev('p swap: #bd with: #cp');
+    expect(perf().get(sym('bd'))).toBe(cp);
+    expect(perf().get(sym('cp'))).toBe(bd);
+    expect(() => ev('p swap: #bd with: #nothere')).toThrow(/KeyNotFound/);
+  });
+
+  it('playCyclicFor: stops after n cycles of 16 steps', () => {
+    ev('16 semiquavers to: #hh. p playCyclicFor: 2');
+    audio.run(10);
+    expect(audio.sounds('hh').length).toBe(32);
+    expect(ev('p isPlaying')).toBe(false);
+  });
+
+  it('playFor: while playing restarts for the new length', () => {
+    ev('16 semiquavers to: #hh. p play');
+    audio.run(0.3);
+    const before = audio.events.length;
+    ev('p playFor: 1 bars');
+    audio.run(10);
+    expect(audio.events.length - before).toBe(16);
+  });
+
+  describe('symbol shorthands', () => {
+    beforeEach(() => ev('16 downbeats to: #bd. 16 claveSon to: #cp. (16 tumbao notes: #( 36 43 )) to: #bass'));
+
+    it('#key mute / unmute / solo / unsolo', () => {
+      ev('#cp mute');
+      expect(keys()).toEqual(['bd', 'bass']);
+      ev('#cp unmute');
+      ev('#bass solo');
+      expect(keys()).toEqual(['bass']);
+      ev('#bass unsolo');
+      expect(keys().sort()).toEqual(['bass', 'bd', 'cp']);
+    });
+
+    it('#key flip refiles the inverted part', () => {
+      ev('#bd flip');
+      expect(ev('(p at: #bd) gates')).toEqual(ev('16 downbeats flip gates'));
+    });
+
+    it('#key transpose: transposes the whole Performance, as in Coypu', () => {
+      ev('#bass transpose: -12');
+      expect(ev('(p at: #bass) notes')).toEqual([24, 31]);
+      const out = [];
+      interp = new Interpreter({ transcript: (t) => out.push(t) });
+      ev('#nothere transpose: 3');
+      expect(out.join('')).toMatch(/nothere is not in Performance/);
+    });
+
+    it('#a swapWith: #b exchanges the keys and answers both symbols', () => {
+      const [bd, cp] = [perf().get(sym('bd')), perf().get(sym('cp'))];
+      expect(ev('#bd swapWith: #cp')).toEqual([sym('bd'), sym('cp')]);
+      expect(perf().get(sym('bd'))).toBe(cp);
+      expect(perf().get(sym('cp'))).toBe(bd);
+    });
+
+    it('#key level: / gates: / notes: change the part under the key', () => {
+      ev("#cp level: '0.4 0.8'");
+      expect(ev('#nothere gates: 16 quavers')).toBe(null);
+      ev('#bass notes: #( 40 47 )');
+      expect(ev('(p at: #bass) notes')).toEqual([40, 47]);
+    });
+
+    it('a rhythm >> #key replaces the gates of the part', () => {
+      ev('16 tresillo >> #bass');
+      expect(ev('(p at: #bass) gates')).toEqual(ev('16 tresillo gates'));
+    });
+  });
+
+  it('midiCh:to: files the part with its channel, played through SuperDirt', () => {
+    ev('16 downbeats midiCh: 10 to: #drums. (16 tumbao notes: #( 36 43 )) midiCh: 1; to: #bass');
+    expect(ev('(p at: #drums) midiChannel')).toBe(10);
+    expect(ev('(p at: #bass) midiChannel')).toBe(1);
+    ev('PerformerMIDI midiOut: 42');
+    expect(ev('PerformerMIDI midiOut')).toBe(42);
+  });
+
+  it('EcoPhausto and TurboPhausto say so and forward to the Performance', () => {
+    const out = [];
+    interp = new Interpreter({ transcript: (t) => out.push(t) });
+    interp.evaluate('p := Performance uniqueInstance. EcoPhausto start. TurboPhausto start');
+    expect(out.join('')).toMatch(/EcoPhausto is not available in the browser, using SuperDirt/);
+    expect(out.join('')).toMatch(/TurboPhausto is not available/);
+    interp.evaluate('ep := EcoPhausto new. ep bpm: 100. p activeDSP: TurboPhausto new');
+    expect(interp.evaluate('p bpm')).toBeCloseTo(100);
+    expect(interp.evaluate('p activeDSP printString')).toBe('a TurboPhausto');
+  });
+});

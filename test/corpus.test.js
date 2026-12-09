@@ -33,19 +33,15 @@ describe('docs corpus', () => {
   // moment one starts passing, so it can be moved out of this list.
   const PENDING = {
     'gallery-001.st': 'SuperDirtExamples',
-    'melody-015.st': 'M5: Symbol shorthands (#bass transpose:)',
-    'operators-003.st': 'M5: Symbol shorthands (#hh flip)',
-    'performing-001.st': 'M5: EcoPhausto',
-    'performing-002.st': 'M5: EcoPhausto (ep playFor:)',
-    'performing-004.st': 'M5: EcoPhausto (ep bpm:)',
-    'performing-006.st': 'M5: Symbol shorthands (#hh mute)',
-    'performing-009.st': 'M5: swap:with: on parts set up earlier; #kick swapWith:',
-    'phausto-midi-002.st': 'M5: TurboPhausto',
-    'phausto-midi-006.st': 'M5: PerformerMIDI midiOut:',
-    'phausto-midi-007.st': 'M5: midiCh:to:',
-    'rhythms-advanced-003.st': 'M5: Symbol shorthands (#hh flip)',
-    'setup-003.st': 'M5: TurboPhausto',
-    'setup-007.st': 'M5: PerformerMIDI midiOut:',
+  };
+
+  // Snippets that work on parts the reader is assumed to have playing already, though the page
+  // never creates them. As in Coypu, `p at:` on a missing key is a KeyNotFound, so the test
+  // creates the parts first.
+  const SETUP = {
+    'operators-003.st': '16 downbeats to: #snare. 16 quavers to: #hh',
+    'performing-009.st': '16 downbeats to: #snare',
+    'rhythms-advanced-003.st': '16 downbeats to: #kick',
   };
 
   describe('evaluates', () => {
@@ -60,7 +56,10 @@ describe('docs corpus', () => {
         });
         afterAll(() => Performance.reset());
         for (const file of pageFiles) {
-          const run = () => interp.evaluate(readFileSync(join(dir, file), 'utf8'));
+          const run = () => {
+            if (file in SETUP) interp.evaluate(SETUP[file]);
+            return interp.evaluate(readFileSync(join(dir, file), 'utf8'));
+          };
           if (file in PENDING) it.fails(`${file} (pending: ${PENDING[file]})`, run);
           else it(file, () => expect(run).not.toThrow());
         }

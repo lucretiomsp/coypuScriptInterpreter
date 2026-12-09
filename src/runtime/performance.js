@@ -50,6 +50,34 @@ for (const name of STUB_PERFORMERS) {
   defineClass(name, { classSide: { new() { return new cls(); } } });
 }
 
+// PerformerMIDI class >> midiOut: — the MIDISender a PerformerMIDI plays through. Kept so the
+// setup snippets run; the browser plays through SuperDirt and never uses it.
+let midiOut = null;
+defineClass('PerformerMIDI', {
+  classSide: {
+    midiOut() { return midiOut; },
+    'midiOut:'(sender) { midiOut = sender; return this; },
+  },
+});
+
+// EcoPhausto / TurboPhausto: Phausto's DSP engines. No Faust in the browser: `start` says so,
+// and an instance forwards everything it is sent (bpm:, playFor:, play, stop, ...) to the
+// Performance, which plays through SuperDirt.
+for (const name of ['EcoPhausto', 'TurboPhausto']) {
+  const cls = { [name]: class { static pharoClass = name; } }[name];
+  defineSuperclass(name, 'Object');
+  defineMethods(name, {
+    'doesNotUnderstand:'(selector, args) { return send(Performance.uniqueInstance(), selector, args); },
+  });
+  defineClass(name, {
+    classSide: {
+      new() { return new cls(); },
+      start() { runtime.transcript(`${name} is not available in the browser, using SuperDirt\n`); return this; },
+      stop() { return this; },
+    },
+  });
+}
+
 defineMethods('Performer', {
   performance() { return Performance.uniqueInstance(); },
   defaultNote() { return this instanceof PerformerSuperDirt ? 0 : 60; },
@@ -288,6 +316,8 @@ defineMethods('Performance', {
   maxStepNumber() { return this.maxStepNumber; },
   'maxStepNumber:'(n) { this.maxStepNumber = n; return this; },
   backup() { return this.backup; },
+  activeDSP() { return this.activeDSP ?? null; },
+  'activeDSP:'(dsp) { this.activeDSP = dsp; return this; },
   isPerformance() { return true; },
   isPlaying() { return this.playing; },
   length() { return Math.max(0, ...this.values().map((s) => s.gates?.length ?? 0)); },
@@ -370,8 +400,97 @@ defineMethods('Sequencer', {
   'to:index:'(key, indexes) { return send(addSequencer(this, key), 'index:', [indexes]); },
 });
 
+// `midiCh:to:` (Sequencer >> midiCh:to:): Coypu files the sequencer with `at:put:`, leaving it
+// without a SuperDirt sound. PerformerMIDI is not in the browser, which plays through SuperDirt
+// instead, so CoypuJS files it with `to:` and the part still sounds under its key.
+function midiChTo(seq, channel, key) {
+  seq.midiChannel = channel;
+  return addSequencer(seq, key);
+}
+
+defineMethods('Sequencer', {
+  'midiCh:to:'(channel, key) { return midiChTo(this, channel, key); },
+  'notes:midiCh:to:'(notes, channel, key) { return midiChTo(setNotes(this, notes), channel, key); },
+  // `(16 tumbao notes: #( 36 43 )) midiCh: 1; to: #bass` (Phausto & MIDI page): Coypu has no
+  // `midiCh:`; the docs use it for `midiChannel:`.
+  'midiCh:'(channel) { this.midiChannel = channel; return this; },
+});
+
+// ---------------------------------------------------------------- Symbol shorthands
+
+// ByteSymbol extensions: a symbol stands for the sequencer under that key in the Performance.
+
+const perf = () => Performance.uniqueInstance();
+/** `Performance uniqueInstance at: self`: KeyNotFound when the key isn't playing. */
+const partAt = (key) => send(perf(), 'at:', [key]);
+/** `p at: self ifAbsent: [...]`, then `seq selector: value` when present; answers seq or nil. */
+const ifPresent = (key, selector, value) => {
+  const seq = perf().get(key);
+  if (seq === undefined) return null;
+  send(seq, selector, [value]);
+  return seq;
+};
+
 defineMethods('Symbol', {
+  // creating
   'to:'(key) { return addSequencer(send(this, 'asRhythm'), key); },
+  'to:index:'(key, indexes) { return send(addSequencer(send(this, 'asRhythm'), key), 'index:', [indexes]); },
+  'midiCh:to:'(channel, key) { return midiChTo(send(this, 'asRhythm'), channel, key); },
+  '>>'(key) { send(send(this, 'asRhythm'), '>>', [key]); return partAt(key); },
+
+  // muting and soloing
+  mute() { perf().mute(this); return this; },
+  unmute() { perf().restore(); return this; },
+  solo() { perf().solo(this); return this; },
+  unsolo() { perf().restore(); return this; },
+
+  // modifying the part under the key
+  flip() {
+    const flipped = send(partAt(this), 'flip');
+    addSequencer(flipped, this);
+    return flipped;
+  },
+  /** ByteSymbol >> transpose: transposes the whole Performance, not just this part (as Coypu does). */
+  'transpose:'(n) {
+    if (perf().has(this)) return send(perf(), 'transpose:', [n]);
+    runtime.transcript(`${this.name} is not in Performance\n`);
+    return this;
+  },
+  'level:'(values) { const seq = partAt(this); send(seq, 'level:', [values]); return seq; },
+  'mutate:'(percentage) { return send(partAt(this), 'mutate:', [percentage]); },
+  'gates:'(gates) { return ifPresent(this, 'gates:', gates); },
+  'index:'(indexes) { return ifPresent(this, 'index:', indexes); },
+  'notes:'(notes) { return ifPresent(this, 'notes:', notes); },
+  'rhythm:'(name) {
+    const seq = perf().get(this);
+    if (seq === undefined) return null;
+    seq.gates = send(send(name, 'asRhythm'), 'gates');
+    return seq;
+  },
+  'injectInto:'(key) {
+    const source = partAt(this);
+    const seq = send(source.gates, 'asSeq');
+    setNotes(seq, source.notes);
+    seq.durations = source.durations;
+    addSequencer(seq, key);
+    return source;
+  },
+
+  /**
+   * ByteSymbol >> swapWith: — refiles the two parts under each other's key with `to:`. A part
+   * keeps the SuperDirt sound it was given, so under SuperDirt only the keys change hands.
+   */
+  'swapWith:'(other) {
+    if (perf().has(this)) {
+      const temp = partAt(other);
+      addSequencer(partAt(this), other);
+      addSequencer(temp, this);
+    } else {
+      addSequencer(partAt(other), this);
+      addSequencer(partAt(this), other);
+    }
+    return [this, other];
+  },
 });
 
 defineMethods('String', {
