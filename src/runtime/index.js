@@ -4,5 +4,10 @@ import './integer.js';
 import './array.js';
 import './string.js';
 import './symbol.js';
+import './dictionary.js';
+import './sequencer.js';
+import './rhythm.js';
+import './scale.js';
+import './melody.js';
 
 export * from './objects.js';

@@ -1,5 +1,5 @@
 // Array / SequenceableCollection basics.
-// Coypu transforms (euclidean, offset:, notes:, to:, ...) are added in later milestones.
+// Coypu transforms (euclidean, offset:, asSeq, ...) live in rhythm.js; fullScale / intoScale: in scale.js.
 
 import { defineMethods, printString, displayClassName, classOf } from './objects.js';
 import { CoypuRuntimeError } from '../errors.js';

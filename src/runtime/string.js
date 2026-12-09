@@ -1,4 +1,5 @@
-// String basics. Note parsing (asMidiNote, parseChord, ...) comes in later milestones.
+// String basics. Pattern notations (hexBeat, asDirtNotes, Mondo) live in rhythm.js; note and
+// chord parsing (asMidiNote, parseChord) in scale.js.
 
 import { defineMethods, sym, Sym, displayString, displayClassName, classOf } from './objects.js';
 import { CoypuRuntimeError } from '../errors.js';

@@ -1,5 +1,5 @@
 // Number / Integer: arithmetic and conversions.
-// Rhythm generators, bpm and bars are added here in later milestones.
+// Rhythm generators, bpm and bars live in rhythm.js; random generators in melody.js.
 
 import { defineMethods, printString, displayClassName, classOf } from './objects.js';
 import { CoypuRuntimeError } from '../errors.js';

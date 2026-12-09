@@ -1,5 +1,5 @@
-// Symbol basics. Coypu shorthands (#hh mute, #bd swapWith: #cp, #rumba asRhythm, ...)
-// come in later milestones.
+// Symbol basics. #rumba asRhythm lives in rhythm.js; the Performance shorthands
+// (#hh mute, #bd swapWith: #cp, ...) come with the Performance.
 
 import { defineMethods } from './objects.js';
 

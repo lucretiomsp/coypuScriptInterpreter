@@ -24,6 +24,8 @@ describe('docs corpus', () => {
   });
 
   // Enabled once the runtime covers the docs (Milestones 2-5); audio will be stubbed.
+  // After Milestones 3-4 every remaining failure is the Performance (`to:`, `p ...`), a
+  // performer global, or a `p` defined by an earlier snippet on the same page.
   describe.skip('evaluates', () => {
     it.each(runnable)('%s', (file) => {
       const interp = new Interpreter();
