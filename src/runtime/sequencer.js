@@ -2,7 +2,7 @@
 // answers. Ported from Coypu's Sequencer, SequencerMono, SequencerPoly and Rhythm classes.
 //
 // Only the data side lives here. Putting a sequencer into the Performance (`to:` and friends)
-// and playing it come with the Performance and the clock.
+// and playing it live in performance.js.
 
 import {
   defineMethods, defineSuperclass, printString, displayString, sym, runtime, send,

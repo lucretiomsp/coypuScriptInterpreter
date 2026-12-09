@@ -1,14 +1,29 @@
 // Browser Playground: a textarea with Pharo-style shortcuts.
 //   Cmd/Ctrl+D  Do it    — evaluate the selection (or the current line)
 //   Cmd/Ctrl+P  Print it — evaluate and insert the printString after the selection
+//   Esc         stop the Performance
 
 import { Interpreter } from './eval.js';
-import { printString } from './runtime/index.js';
+import { printString, runtime, Performance } from './runtime/index.js';
 import { lineCol } from './errors.js';
+import { engine, startAudio } from './audio/engine.js';
 
 const editor = document.getElementById('editor');
 const resultEl = document.getElementById('result');
 const transcriptEl = document.getElementById('transcript');
+
+runtime.audio = engine;
+
+function unlockAudio() {
+  startAudio().catch((error) => showResult(`Audio failed to start: ${error?.message ?? error}`, 'err'));
+}
+
+function stopPerformance() {
+  Performance.uniqueInstance().stop();
+  showResult('stopped', 'ok');
+}
+
+document.getElementById('stop').addEventListener('click', stopPerformance);
 
 const interp = new Interpreter({
   transcript: (text) => {
@@ -78,14 +93,20 @@ function printIt() {
 }
 
 editor.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    stopPerformance();
+    return;
+  }
   const mod = event.metaKey || event.ctrlKey;
   if (!mod || event.altKey || event.shiftKey) return;
   const key = event.key.toLowerCase();
   if (key === 'd') {
     event.preventDefault(); // overrides the browser's "bookmark this page"
+    unlockAudio(); // a key press is a user gesture: the AudioContext may start now
     doIt();
   } else if (key === 'p') {
     event.preventDefault(); // overrides "print page"
+    unlockAudio();
     printIt();
   }
 });

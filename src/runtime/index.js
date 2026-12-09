@@ -9,5 +9,8 @@ import './sequencer.js';
 import './rhythm.js';
 import './scale.js';
 import './melody.js';
+import './performance.js';
+
+export { Performance } from './performance.js';
 
 export * from './objects.js';

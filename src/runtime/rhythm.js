@@ -49,7 +49,7 @@ const PATTERNS = {
 
 // Coypu has no `bomba:`, `cumbiaClave:`, `gahu:`, ... (its bomba: is broken), so those stay
 // doesNotUnderstand, as the docs show on purpose.
-const WITH_NOTES = [
+export const WITH_NOTES = [
   'adowa', 'aksak', 'banda', 'bembe', 'bossa', 'claveSon', 'downbeats', 'quavers', 'rumba',
   'shiko', 'tresillo', 'tumbao', 'upbeats',
 ];

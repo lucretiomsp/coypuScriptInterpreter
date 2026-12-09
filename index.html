@@ -61,13 +61,25 @@
     <p class="hint">
       Select some code (or just put the cursor on a line) and press
       <kbd>⌘</kbd>+<kbd>D</kbd> to <b>Do it</b>, or <kbd>⌘</kbd>+<kbd>P</kbd> to <b>Print it</b>.
-      On Windows/Linux use <kbd>Ctrl</kbd>.
+      On Windows/Linux use <kbd>Ctrl</kbd>. <kbd>Esc</kbd> stops the music.
+      <button id="stop" type="button">stop</button>
     </p>
 
-    <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off">"Select a line and press Cmd+D"
-3 + 4 * 2.
-16 bomba notes: '38 , 67' to: #sd.
-Transcript show: 'hello Coypu'; cr.
+    <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off">"Select everything and press Cmd+D"
+p := Performance uniqueInstance.
+p freq: 132 bpm.
+
+16 downbeats to: #bd.
+16 claveSon to: #cp.
+16 quavers to: #hh.
+
+p play.
+
+"then, one line at a time"
+16 rumba to: #cp.
+p mute: #hh.
+p restore.
+p stop.
 </textarea>
 
     <div class="label">Result</div>

@@ -24,7 +24,8 @@ interp.run("16 bomba: '36 38'");         // { ok: false, error: 'Integer doesNot
 ## Status
 
 - [x] Milestone 1: lexer, parser, evaluator, docs-corpus parse test
-- [ ] Milestone 2: Performance, PerformerSuperDirt, clock, first rhythms
+- [x] Milestone 2: Performance, PerformerSuperDirt, clock, first rhythms (`npm run dev`, then
+  Cmd+D in the Playground: the index and First Sounds snippets play through superdough)
 - [x] Milestone 3: full rhythm library and transforms (data side; `to:` comes with Milestone 2)
 - [x] Milestone 4: scales, chords, melody, random generators
 - [ ] Milestone 5: mute/solo/loop/save/restore/swap, playFor:, playCyclicFor:
@@ -46,3 +47,18 @@ snippets behave as the docs describe:
 - `melodyFrom:` (the docs' name) is `randomMelodyFrom:`, a compact take on Coypu's GenPitchPool
   melody rules rather than a port of the whole Gen* framework.
 - `[sd sd]/4` in Mondo notation divides the whole group (Coypu recurses forever).
+- `16 tumbao: '36 43 36 41' to: #bass` (and the other `rhythm:to:` forms) work as the First
+  Sounds page uses them; Coypu has no such selectors.
+- Mondo patterns play each trig at its onset inside the step (Coypu plays it at the step start).
+- `p bpm` answers the tempo computed from `freq` (Coypu's answers nil).
+- Without a performer set, `p play` uses PerformerSuperDirt. The other performers (Phausto, Kyma,
+  Local, MIDI) print "… is not available in the browser, using SuperDirt" and play through it.
+
+### Sound in the browser
+
+`p play` drives a Web Audio lookahead clock (`src/audio/clock.js`) that hands each SuperDirt
+event to superdough (`src/audio/engine.js`), with the samples from `tidalcycles/dirt-samples`.
+Sound names the docs use that this sample set lacks are aliased: `kick`→`bd`, `snare`→`sd`,
+`clap`→`cp`, `hihat`→`hh`, `conga`→`tabla`, `acid`→`sawtooth` (`src/audio/dirt.js`). As in
+Coypu under SuperDirt, a sample's `n` (from `asDirtNotes`, `sound: 'bd:3'`) selects the sample.
+Sequencer notes give the pitch only for superdough's synths (`sawtooth`, `square`, `sine`, ...).

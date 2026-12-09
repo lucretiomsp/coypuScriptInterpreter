@@ -255,6 +255,11 @@ export const runtime = {
   transcript: (_text) => {},
   /** Uniform [0, 1) source behind every Coypu random generator; tests swap it for a seeded one. */
   random: Math.random,
+  /**
+   * Audio backend the Performance plays through, or null (Node, tests: nothing is scheduled).
+   * { now(): seconds, trigger(value, time, duration), setInterval?, clearInterval? }
+   */
+  audio: null,
 };
 
 /** Pharo `Random new nextInteger: n`: an integer in 1..n. */
