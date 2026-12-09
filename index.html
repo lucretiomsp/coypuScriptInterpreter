@@ -46,7 +46,32 @@
         margin: 0;
         color: inherit;
       }
-      textarea { min-height: 16rem; resize: vertical; tab-size: 4; }
+      textarea { min-height: 16rem; resize: vertical; tab-size: 4; display: block; }
+      .editor-wrap { position: relative; }
+      .editor-wrap pre#highlight {
+        position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+        white-space: pre; tab-size: 4; width: auto;
+      }
+      .editor-wrap textarea#editor {
+        position: relative; background: transparent; color: transparent;
+        caret-color: var(--text); white-space: pre; overflow: auto;
+      }
+      .editor-wrap textarea#editor::selection { background: rgba(80, 140, 255, 0.35); color: transparent; }
+      :root { --text: #1c1c1a; --st-comment: #6a8a5a; --st-string: #b5532b; --st-symbol: #8a4fb0; --st-number: #1f6fb5;
+        --st-keyword: #0b7a75; --st-class: #9a6a00; --st-pseudo: #b3261e; --st-punct: #7a7a74; --st-caret: #b3261e; }
+      @media (prefers-color-scheme: dark) {
+        :root { --text: #e6e6e3; --st-comment: #7fa86d; --st-string: #e0916a; --st-symbol: #c79bea; --st-number: #6fb3f2;
+          --st-keyword: #5fd0c8; --st-class: #e6b84d; --st-pseudo: #ff8a80; --st-punct: #9a9aa2; --st-caret: #ff8a80; }
+      }
+      .st-comment { color: var(--st-comment); font-style: italic; }
+      .st-string, .st-char { color: var(--st-string); }
+      .st-symbol { color: var(--st-symbol); }
+      .st-number { color: var(--st-number); }
+      .st-keyword { color: var(--st-keyword); font-weight: 600; }
+      .st-class { color: var(--st-class); }
+      .st-pseudo { color: var(--st-pseudo); }
+      .st-punct, .st-binary, .st-assign, .st-cascade, .st-blockParam { color: var(--st-punct); }
+      .st-caret { color: var(--st-caret); font-weight: 600; }
       .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 1rem 0 0.3rem; }
       #result { min-height: 2.5rem; white-space: pre-wrap; }
       #result.ok { color: var(--ok); }
@@ -66,7 +91,9 @@
       <br />See also the <a href="embed-demo.html">docs embed demo</a>.
     </p>
 
-    <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off">"Select everything and press Cmd+D"
+    <div class="editor-wrap">
+    <pre id="highlight" aria-hidden="true"></pre>
+    <textarea id="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off">"Select everything and press Cmd+D"
 p := Performance uniqueInstance.
 p freq: 132 bpm.
 
@@ -82,6 +109,7 @@ p mute: #hh.
 p restore.
 p stop.
 </textarea>
+    </div>
 
     <div class="label">Result</div>
     <pre id="result"></pre>

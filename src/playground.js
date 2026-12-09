@@ -7,6 +7,7 @@ import { Interpreter } from './eval.js';
 import { printString, runtime, Performance } from './runtime/index.js';
 import { lineCol } from './errors.js';
 import { selectionOrLine } from './selection.js';
+import { highlight } from './highlight.js';
 import { engine, startAudio } from './audio/engine.js';
 
 const editor = document.getElementById('editor');
@@ -84,6 +85,7 @@ function printIt() {
   const insert = ` ${printString(done.outcome.value)}`;
   editor.setSelectionRange(done.end, done.end);
   editor.setRangeText(insert, done.end, done.end, 'select');
+  syncHighlight(); // setRangeText fires no input event
 }
 
 editor.addEventListener('keydown', (event) => {
@@ -104,5 +106,22 @@ editor.addEventListener('keydown', (event) => {
     printIt();
   }
 });
+
+// Syntax highlighting: a <pre> sits behind the transparent-text textarea and mirrors its content + scroll.
+const highlightEl = document.getElementById('highlight');
+
+function syncHighlight() {
+  highlightEl.innerHTML = `${highlight(editor.value)}\n`; // trailing newline keeps the last empty line in step
+}
+
+function syncScroll() {
+  highlightEl.scrollTop = editor.scrollTop;
+  highlightEl.scrollLeft = editor.scrollLeft;
+}
+
+editor.addEventListener('input', syncHighlight);
+editor.addEventListener('scroll', syncScroll);
+new ResizeObserver(syncScroll).observe(editor);
+syncHighlight();
 
 editor.focus();
