@@ -102,7 +102,7 @@ export function classOf(value) {
     default: break;
   }
   if (value instanceof Sym) return 'ByteSymbol';
-  if (Array.isArray(value)) return 'Array';
+  if (Array.isArray(value)) return value.constructor?.pharoClass ?? 'Array'; // Rhythm extends Array
   if (value instanceof PClass) return `${value.name} class`;
   const ctor = value.constructor;
   if (ctor && ctor.pharoClass) return ctor.pharoClass;
@@ -253,4 +253,16 @@ export function defineGlobal(name, value) {
  */
 export const runtime = {
   transcript: (_text) => {},
+  /** Uniform [0, 1) source behind every Coypu random generator; tests swap it for a seeded one. */
+  random: Math.random,
 };
+
+/** Pharo `Random new nextInteger: n`: an integer in 1..n. */
+export function nextInteger(n) {
+  return Math.floor(runtime.random() * n) + 1;
+}
+
+/** Pharo `Random new nextIntegerBetween: a and: b`, inclusive. */
+export function nextIntegerBetween(a, b) {
+  return a + Math.floor(runtime.random() * (b - a + 1));
+}
