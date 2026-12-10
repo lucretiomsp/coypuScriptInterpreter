@@ -3,6 +3,7 @@
 import { parse } from './parser.js';
 import { CoypuError, CoypuRuntimeError, CoypuUnsupportedError } from './errors.js';
 import { send, globals, runtime, printString } from './runtime/index.js';
+import { Sequencer } from './runtime/sequencer.js';
 
 const PSEUDO_VARIABLES = {
   nil: () => null,
@@ -74,8 +75,18 @@ export class Interpreter {
       }
       case 'Cascade': {
         const receiver = this.eval(node.receiver, cascadeValue);
+        let target = receiver;
         let result = null;
-        for (const part of node.parts) result = this.eval(part, receiver);
+        for (const part of node.parts) {
+          result = this.eval(part, target);
+          // `16 rumba to: #conga; notes: '38 56'`: `to:` files a new Sequencer built from the
+          // rhythm, so the parts after it address that Sequencer (the part under the key).
+          if (part.type === 'Send' && part.receiver.type === 'CascadeReceiver'
+              && part.selector.startsWith('to:') && result instanceof Sequencer
+              && !(target instanceof Sequencer)) {
+            target = result;
+          }
+        }
         return result;
       }
       case 'CascadeReceiver':

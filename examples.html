@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CoypuJS examples</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 0 auto; padding: 1.5rem; max-width: 760px; font: 16px/1.6 system-ui, sans-serif; }
+      h1 { font-size: 1.4rem; }
+      nav { font-size: 0.9rem; margin-bottom: 1rem; }
+      pre { background: color-mix(in srgb, currentColor 6%, transparent); padding: 0.8rem 1rem;
+        border-radius: 6px; overflow-x: auto; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .cmt { color: #7a7a72; font-style: italic; }
+      .cls { color: #2a6fb0; }
+      .num { color: #a6522a; }
+    </style>
+  </head>
+  <body>
+    <nav><a href="./">Playground</a> · <a href="embed-demo.html">Embed demo</a> ·
+      <a href="https://lucretiomsp.github.io/musicwithpharo/coypuFloss/index.html">Coypu FLOSS</a></nav>
+    <h1>CoypuJS sound examples</h1>
+    <p>
+      Press <b>Run</b> under a block (or <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> on a line).
+      All blocks share one workspace and one tempo; <kbd>Esc</kbd> stops the music.
+      Samples come from the Dirt-Samples bank and download on first use.
+    </p>
+
+    <h2>1. A beat</h2>
+    <p>Patterns are sent to instruments (sample names) with <code>to:</code>; <code>play</code> starts the transport.</p>
+<pre><code><span class="cmt">"kick, clap and hi-hat"</span>
+p := <span class="cls">Performance</span> uniqueInstance.
+p freq: <span class="num">120</span> bpm.
+<span class="num">16</span> downbeats to: #bd.
+<span class="num">16</span> claveSon to: #cp.
+<span class="num">16</span> quavers to: #hh.
+p play.</code></pre>
+
+    <h2>2. Change it while it plays</h2>
+<pre><code><span class="num">16</span> rumba to: #cp.
+p mute: #hh.
+p unmute: #hh.
+p stop.</code></pre>
+
+    <h2>3. Effects</h2>
+    <p>Selectors inside parentheses shape the sound: gain, pan, reverb, delay, filter sweeps.</p>
+<pre><code>(<span class="num">16</span> downbeats gain: <span class="num">1.1</span>; pan: <span class="num">0.3</span>) to: #bd.
+(<span class="num">16</span> claveSon room: <span class="num">0.4</span>; size: <span class="num">0.8</span>) to: #cp.
+(<span class="num">16</span> semiquavers djf: #( <span class="num">0.2</span> <span class="num">0.4</span> <span class="num">0.6</span> <span class="num">0.8</span> )) to: #hh.
+p play.</code></pre>
+
+    <h2>4. Melody</h2>
+    <p><code>notes:</code> takes MIDI note numbers; <code>pitch:</code> takes semitone offsets.</p>
+<pre><code>(<span class="num">16</span> claveSon notes: #( <span class="num">36</span> <span class="num">38</span> <span class="num">42</span> <span class="num">46</span> )) to: #perc.
+(<span class="num">16</span> quavers pitch: #( <span class="num">0</span> <span class="num">7</span> )) to: #arpy.
+p play.</code></pre>
+
+    <h2>5. Built-in synths</h2>
+    <p>Besides samples there are synths: <code>sine</code>, <code>saw</code>, <code>square</code>, <code>triangle</code>, <code>supersaw</code> and noise.</p>
+<pre><code>(<span class="num">16</span> quavers notes: #( <span class="num">48</span> <span class="num">55</span> <span class="num">51</span> <span class="num">58</span> )) to: #saw.
+p play.</code></pre>
+
+    <h2>6. Browse and load sounds</h2>
+<pre><code><span class="cls">Sounds</span> names.
+<span class="cls">Sounds</span> list.
+<span class="cls">Sounds</span> loadFile.</code></pre>
+
+    <script type="module" src="/src/embed.js"></script>
+  </body>
+</html>

@@ -78,6 +78,10 @@
       #result.err { color: var(--err); }
       #transcript { min-height: 5rem; max-height: 16rem; overflow: auto; white-space: pre-wrap; }
       .row { display: flex; justify-content: space-between; align-items: end; }
+      .docs { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 1rem; margin-bottom: 1rem; font-size: 0.9rem; }
+      .docs[hidden] { display: none; }
+      .docs h2 { font-size: 1rem; margin: 0.25rem 0; }
+      .docs code { font: 0.85rem ui-monospace, monospace; }
       button { font: inherit; font-size: 0.8rem; background: none; border: 1px solid var(--border); border-radius: 4px; padding: 0.1rem 0.5rem; color: var(--muted); cursor: pointer; }
     </style>
   </head>
@@ -88,8 +92,29 @@
       <kbd>⌘</kbd>+<kbd>D</kbd> to <b>Do it</b>, or <kbd>⌘</kbd>+<kbd>P</kbd> to <b>Print it</b>.
       On Windows/Linux use <kbd>Ctrl</kbd>. <kbd>Esc</kbd> stops the music.
       <button id="stop" type="button">stop</button>
-      <br />See also the <a href="embed-demo.html">docs embed demo</a>.
+      <button id="docs-toggle" type="button" aria-expanded="false" aria-controls="docs">docs</button>
+      <br />See also the <a href="examples.html">sound examples</a>, the
+      <a href="embed-demo.html">docs embed demo</a> and
+      <a href="https://lucretiomsp.github.io/musicwithpharo/coypuFloss/index.html">Coypu FLOSS</a>.
     </p>
+
+    <div id="docs" class="docs" hidden>
+      <h2>Quick reference</h2>
+      <ul>
+        <li><code>p := Performance uniqueInstance.</code> the singleton holding every running pattern.</li>
+        <li><code>p freq: 120 bpm.</code> set the tempo.</li>
+        <li><code>16 downbeats to: #bd.</code> build a 16-step pattern and send it to an instrument (a sample or synth name).</li>
+        <li>Rhythms: <code>downbeats</code>, <code>quavers</code>, <code>semiquavers</code>, <code>claveSon</code>, <code>rumba</code>, <code>#(5 16) euclidean</code>.</li>
+        <li>Effects: <code>(16 quavers gain: 0.8; pan: 0.3; room: 0.4) to: #hh.</code></li>
+        <li><code>p play.</code> / <code>p stop.</code> / <code>p mute: #hh.</code> / <code>p restore.</code></li>
+        <li><code>Sounds names.</code> lists every loaded sound.</li>
+      </ul>
+      <p>
+        Full documentation:
+        <a href="https://lucretiomsp.github.io/musicwithpharo/coypuFloss/index.html">Coypu FLOSS</a>.
+        More runnable code: <a href="examples.html">sound examples</a>.
+      </p>
+    </div>
 
     <div class="editor-wrap">
     <pre id="highlight" aria-hidden="true"></pre>

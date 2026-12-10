@@ -85,6 +85,11 @@ describe('Performance', () => {
     expect(ev('(p at: #hh) gates')).toEqual([0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0]);
   });
 
+  it('a cascade after to: addresses the sequencer under the key', () => {
+    ev("16 rumba to: #conga; notes: '38 , 56 , 67'");
+    expect(ev('(p at: #conga) notes')).toEqual([38, 56, 67]);
+  });
+
   it("16 tumbao: '...' to: #bass is shorthand for (16 tumbao: '...') to: #bass", () => {
     ev("16 tumbao: '36 43 36 41' to: #bass");
     expect(ev('(p at: #bass) notes')).toEqual([36, 43, 36, 41]);

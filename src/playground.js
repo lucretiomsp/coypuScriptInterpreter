@@ -27,6 +27,13 @@ function stopPerformance() {
 
 document.getElementById('stop').addEventListener('click', stopPerformance);
 
+const docsEl = document.getElementById('docs');
+const docsToggle = document.getElementById('docs-toggle');
+docsToggle.addEventListener('click', () => {
+  docsEl.hidden = !docsEl.hidden;
+  docsToggle.setAttribute('aria-expanded', String(!docsEl.hidden));
+});
+
 const interp = new Interpreter({
   transcript: (text) => {
     transcriptEl.textContent += text;
